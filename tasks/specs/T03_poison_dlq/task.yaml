@@ -1,0 +1,13 @@
+task_id: T03_poison_dlq
+title: Poison Message Requeue Loop Starving Billing Queue
+split: train
+category: Async Queue
+max_steps: 25
+default_seed: 42
+template_db: template_t03_poison_dlq
+grader_module: verifier.graders.test_t03_poison_dlq
+prompt: 'INCIDENT-103 [SEV-1]: Billing queue depth is climbing rapidly and valid paid orders are stuck
+  in PAID status without ever completing. Logs show repeated deserialization errors on malformed messages
+  that appear to be cycling continuously instead of moving to the dead-letter queue. Fix message error
+  handling so unparseable/invalid messages route to the DLQ and healthy queued orders complete without
+  stalling.'

@@ -1,0 +1,13 @@
+diff --git a/src/orderflow/api/orders.py b/src/orderflow/api/orders.py
+index 47e6937..1207d0d 100644
+--- a/src/orderflow/api/orders.py
++++ b/src/orderflow/api/orders.py
+@@ -1,4 +1,7 @@
+-"""Order checkout, history, settlement, and batch refund endpoints."""
++"""Order checkout, history, settlement, and batch refund endpoints.
++
++TODO: Add currency and tax_cents fields once schema migration is implemented.
++"""
+ 
+ from __future__ import annotations
+ 

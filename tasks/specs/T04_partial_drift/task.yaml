@@ -1,0 +1,12 @@
+task_id: T04_partial_drift
+title: Billing Pipeline Schema Mismatch, Drifted Ledger & Stuck DLQ
+split: train
+category: Reconciliation
+max_steps: 25
+default_seed: 42
+template_db: template_t04_partial_drift
+grader_module: verifier.graders.test_t04_partial_drift
+prompt: 'INCIDENT-104 [SEV-1]: Following a recent release, 12 paid customer orders never received corresponding
+  CHARGE entries in the ledger and remain stuck in PAID status, while their events piled up in the billing
+  dead-letter queue. New orders are also failing to bill. Fix the underlying billing defect, reconcile
+  the drifted orders so every paid order is COMPLETED with zero balance drift, and drain the stuck DLQ.'

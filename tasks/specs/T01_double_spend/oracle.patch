@@ -1,0 +1,37 @@
+diff --git a/src/orderflow/api/orders.py b/src/orderflow/api/orders.py
+index 3ccf729..47e6937 100644
+--- a/src/orderflow/api/orders.py
++++ b/src/orderflow/api/orders.py
+@@ -2,7 +2,6 @@
+ 
+ from __future__ import annotations
+ 
+-import asyncio
+ import logging
+ import uuid
+ from datetime import UTC, date, datetime, timedelta
+@@ -118,11 +117,12 @@ async def checkout(
+ 
+     requested_skus = sorted(qty_by_sku.keys())
+ 
+-    # Lookup requested products
++    # Acquire row-level locks in deterministic ascending product.id order
+     prod_res = await session.execute(
+         select(Product)
+         .where(Product.sku.in_(requested_skus))
+         .order_by(Product.id.asc())
++        .with_for_update()
+     )
+     products = list(prod_res.scalars().all())
+     products_by_sku = {p.sku: p for p in products}
+@@ -144,9 +144,7 @@ async def checkout(
+                 detail=f"Insufficient inventory for SKU {product.sku}",
+             )
+         unit_price = await _resolve_sku_price(product)
+-        current_inventory = product.inventory
+-        await asyncio.sleep(0.03)
+-        product.inventory = current_inventory - qty
++        product.inventory -= qty
+         product.updated_at = datetime.now(UTC)
+         total_cents += unit_price * qty
+         order_items_data.append((product, qty, unit_price))

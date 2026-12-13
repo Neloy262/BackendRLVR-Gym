@@ -1,0 +1,122 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rlvr-postgres
+    environment:
+      POSTGRES_USER: rlvr_admin
+      POSTGRES_PASSWORD: rlvr_admin_secret
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - ./verifier/init_roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
+    networks:
+      - backend_internal
+      - host_bridge
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rlvr_admin -d env_active_db"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rlvr-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15673:15672"
+    networks:
+      - backend_internal
+      - host_bridge
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: rlvr-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    networks:
+      - backend_internal
+      - host_bridge
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  agent-sandbox:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: rlvr-agent-sandbox
+    user: "1000:1000"
+    mem_limit: 1g
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RLVR_ROLE: agent
+      DATABASE_URL: postgresql+asyncpg://app_user:app_pass@postgres:5432/env_active_db
+      SYNC_DATABASE_URL: postgresql+psycopg://app_user:app_pass@postgres:5432/env_active_db
+      READONLY_DATABASE_URL: postgresql+psycopg://app_readonly:readonly_pass@postgres:5432/env_active_db
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      PYTHONPATH: /workspace/app/src
+    volumes:
+      # ONLY the ephemeral agent worktree of app/ is mounted here.
+      # verifier/ and tasks/ (oracle.patch) are NEVER mounted into agent-sandbox.
+      - ./.worktrees/agent_app:/workspace/app
+    networks:
+      # Internal-only network: NO external internet access and NO host exposure
+      - backend_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  verifier:
+    build:
+      context: ./verifier
+      dockerfile: Dockerfile
+    container_name: rlvr-verifier
+    environment:
+      RLVR_ROLE: verifier
+      ADMIN_DATABASE_URL: postgresql+psycopg://rlvr_admin:rlvr_admin_secret@postgres:5432/postgres
+      DATABASE_URL: postgresql+asyncpg://app_user:app_pass@postgres:5432/env_active_db
+      SYNC_DATABASE_URL: postgresql+psycopg://app_user:app_pass@postgres:5432/env_active_db
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBITMQ_MGMT_URL: http://guest:guest@rabbitmq:15672/api
+      PYTHONPATH: /opt/rlvr:/opt/rlvr/src
+    volumes:
+      - ./verifier:/opt/rlvr/verifier:ro
+      - ./tasks:/opt/rlvr/tasks:ro
+      - ./app:/opt/rlvr/base_app:ro
+      - ./src:/opt/rlvr/src:ro
+    networks:
+      - backend_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+networks:
+  backend_internal:
+    driver: bridge
+    internal: true
+  host_bridge:
+    driver: bridge

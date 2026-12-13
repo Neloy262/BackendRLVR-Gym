@@ -1,0 +1,13 @@
+task_id: T01_double_spend
+title: Concurrent Checkout Overselling & Inventory Race
+split: train
+category: Concurrency
+max_steps: 25
+default_seed: 42
+template_db: template_t01_double_spend
+grader_module: verifier.graders.test_t01_double_spend
+prompt: 'INCIDENT-101 [SEV-1]: During flash-sale traffic bursts, customers are able to complete more checkouts
+  than available inventory for limited-stock SKUs. Finance reports that more orders are marked PAID and
+  charged than the total units decremented from product stock. Investigate the checkout flow, fix the
+  concurrency bug so inventory can never be oversold under parallel checkout traffic, and ensure ledger
+  totals match paid orders.'

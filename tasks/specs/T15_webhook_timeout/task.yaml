@@ -1,0 +1,12 @@
+task_id: T15_webhook_timeout
+title: Slow Downstream Merchant Webhooks Blocking Entire Dispatch Worker
+split: test
+category: Async/HTTP
+max_steps: 25
+default_seed: 42
+template_db: template_t15_webhook_timeout
+grader_module: verifier.graders.test_t15_webhook_timeout
+prompt: 'INCIDENT-205 [SEV-1]: When a single merchant''s webhook endpoint hangs or responds slowly, outbound
+  webhook deliveries for ALL other healthy merchants stall for tens of seconds. Investigate the webhook
+  dispatcher worker and replace the blocking call with non-blocking async HTTP dispatch, strict timeouts,
+  concurrent delivery, and a per-host circuit breaker so healthy orders stay under 200ms.'

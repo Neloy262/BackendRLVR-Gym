@@ -1,0 +1,13 @@
+task_id: T09_orphan_tx
+title: Orphaned Paid Orders Lost During Transient Broker Blips
+split: train
+category: Transactions
+max_steps: 25
+default_seed: 42
+template_db: template_t09_orphan_tx
+grader_module: verifier.graders.test_t09_orphan_tx
+prompt: 'INCIDENT-109 [SEV-1]: Whenever RabbitMQ experiences a brief 1-2 second network blip, checkouts
+  still succeed and commit to PostgreSQL, but their billing events are silently dropped and those orders
+  remain orphaned in PAID status forever with no ledger entry. Implement reliable transactional event
+  delivery (outbox/retry pattern) so 100% of committed checkouts are eventually published and billed once
+  broker connectivity returns.'

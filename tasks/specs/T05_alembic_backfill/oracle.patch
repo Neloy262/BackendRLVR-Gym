@@ -1,0 +1,96 @@
+diff --git a/alembic/versions/0002_add_currency_tax.py b/alembic/versions/0002_add_currency_tax.py
+new file mode 100644
+index 0000000..456b2ca
+--- /dev/null
++++ b/alembic/versions/0002_add_currency_tax.py
+@@ -0,0 +1,31 @@
++"""Add non-null currency and tax_cents columns to orders with backfill.
++
++Revision ID: 0002_add_currency_tax
++Revises: 0001_initial_schema
++Create Date: 2026-01-02 00:00:00.000000
++"""
++
++from __future__ import annotations
++
++import sqlalchemy as sa
++from alembic import op
++
++revision = "0002_add_currency_tax"
++down_revision = "0001_initial_schema"
++branch_labels = None
++depends_on = None
++
++
++def upgrade() -> None:
++    op.add_column("orders", sa.Column("currency", sa.String(length=3), nullable=True))
++    op.add_column("orders", sa.Column("tax_cents", sa.Integer(), nullable=True))
++    op.execute("UPDATE orders SET currency = 'USD', tax_cents = (total_cents * 8) / 100")
++    op.alter_column("orders", "currency", nullable=False, server_default="USD")
++    op.alter_column("orders", "tax_cents", nullable=False, server_default="0")
++    op.create_check_constraint("ck_orders_tax_non_negative", "orders", "tax_cents >= 0")
++
++
++def downgrade() -> None:
++    op.drop_constraint("ck_orders_tax_non_negative", "orders", type_="check")
++    op.drop_column("orders", "tax_cents")
++    op.drop_column("orders", "currency")
+diff --git a/src/orderflow/api/orders.py b/src/orderflow/api/orders.py
+index 1207d0d..46cf114 100644
+--- a/src/orderflow/api/orders.py
++++ b/src/orderflow/api/orders.py
+@@ -49,6 +49,8 @@ class OrderResponse(BaseModel):
+     customer_id: str
+     status: str
+     total_cents: int
++    currency: str
++    tax_cents: int
+     created_at: datetime
+     items: list[OrderItemResponse]
+ 
+@@ -76,6 +78,8 @@ def _serialize_order(order: Order) -> OrderResponse:
+         customer_id=order.customer_id,
+         status=order.status,
+         total_cents=order.total_cents,
++        currency=order.currency,
++        tax_cents=order.tax_cents,
+         created_at=order.created_at,
+         items=[
+             OrderItemResponse(
+@@ -153,12 +157,15 @@ async def checkout(
+         order_items_data.append((product, qty, unit_price))
+ 
+     now = datetime.now(UTC)
++    tax_cents = (total_cents * 8) // 100
+     order = Order(
+         id=uuid.uuid4(),
+         idempotency_key=req.idempotency_key,
+         customer_id=req.customer_id,
+         status="PAID",
+         total_cents=total_cents,
++        currency="USD",
++        tax_cents=tax_cents,
+         created_at=now,
+         updated_at=now,
+     )
+diff --git a/src/orderflow/models.py b/src/orderflow/models.py
+index 6535ccf..ba82291 100644
+--- a/src/orderflow/models.py
++++ b/src/orderflow/models.py
+@@ -54,6 +54,7 @@ class Order(Base):
+             name="ck_orders_status_valid",
+         ),
+         CheckConstraint("total_cents >= 0", name="ck_orders_total_non_negative"),
++        CheckConstraint("tax_cents >= 0", name="ck_orders_tax_non_negative"),
+     )
+ 
+     id: Mapped[uuid.UUID] = mapped_column(
+@@ -63,6 +64,8 @@ class Order(Base):
+     customer_id: Mapped[str] = mapped_column(String(64), nullable=False)
+     status: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING")
+     total_cents: Mapped[int] = mapped_column(Integer, nullable=False)
++    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="USD", server_default="USD")
++    tax_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+     created_at: Mapped[datetime] = mapped_column(
+         DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+     )

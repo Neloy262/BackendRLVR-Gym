@@ -1,0 +1,14 @@
+task_id: T05_alembic_backfill
+title: Add Non-Null Currency & Tax Columns with Zero-Loss Backfill
+split: train
+category: Migration
+max_steps: 25
+default_seed: 42
+template_db: template_t05_alembic_backfill
+grader_module: verifier.graders.test_t05_alembic_backfill
+prompt: 'TICKET-105 [Compliance Migration]: Tax reporting requires adding two non-null columns to the
+  orders table via an Alembic migration: `currency` (3-char ISO string, default ''USD'') and `tax_cents`
+  (non-negative integer). Backfill all existing orders with currency=''USD'' and tax_cents computed as
+  integer floor 8% of total_cents (`(total_cents * 8) // 100`) without altering any legacy `total_cents`
+  values. Update the ORM model and Orders API so new checkouts persist `currency` and `tax_cents` and
+  order responses return both fields.'

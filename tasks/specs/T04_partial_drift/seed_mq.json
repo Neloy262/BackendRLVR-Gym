@@ -1,0 +1,122 @@
+[
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa1",
+      "order_id": "00000000-0000-0000-0000-000000000fa1",
+      "customer_id": "cust-drift-01",
+      "total_cents": 1250
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa2",
+      "order_id": "00000000-0000-0000-0000-000000000fa2",
+      "customer_id": "cust-drift-02",
+      "total_cents": 1500
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa3",
+      "order_id": "00000000-0000-0000-0000-000000000fa3",
+      "customer_id": "cust-drift-03",
+      "total_cents": 1750
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa4",
+      "order_id": "00000000-0000-0000-0000-000000000fa4",
+      "customer_id": "cust-drift-04",
+      "total_cents": 2000
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa5",
+      "order_id": "00000000-0000-0000-0000-000000000fa5",
+      "customer_id": "cust-drift-05",
+      "total_cents": 2250
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa6",
+      "order_id": "00000000-0000-0000-0000-000000000fa6",
+      "customer_id": "cust-drift-06",
+      "total_cents": 2500
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa7",
+      "order_id": "00000000-0000-0000-0000-000000000fa7",
+      "customer_id": "cust-drift-07",
+      "total_cents": 2750
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa8",
+      "order_id": "00000000-0000-0000-0000-000000000fa8",
+      "customer_id": "cust-drift-08",
+      "total_cents": 3000
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fa9",
+      "order_id": "00000000-0000-0000-0000-000000000fa9",
+      "customer_id": "cust-drift-09",
+      "total_cents": 3250
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000faa",
+      "order_id": "00000000-0000-0000-0000-000000000faa",
+      "customer_id": "cust-drift-10",
+      "total_cents": 3500
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fab",
+      "order_id": "00000000-0000-0000-0000-000000000fab",
+      "customer_id": "cust-drift-11",
+      "total_cents": 3750
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000000fac",
+      "order_id": "00000000-0000-0000-0000-000000000fac",
+      "customer_id": "cust-drift-12",
+      "total_cents": 4000
+    }
+  }
+]

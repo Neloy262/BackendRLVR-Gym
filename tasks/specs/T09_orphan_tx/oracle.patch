@@ -1,0 +1,43 @@
+diff --git a/src/orderflow/api/orders.py b/src/orderflow/api/orders.py
+index 64087c2..47e6937 100644
+--- a/src/orderflow/api/orders.py
++++ b/src/orderflow/api/orders.py
+@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
+ from orderflow.cache import get_cached_price, set_cached_price
+ from orderflow.db import get_session, get_session_factory
+ from orderflow.models import LedgerEntry, Order, OrderItem, OutboxEvent, Product, WebhookDelivery
+-from orderflow.mq import BILLING_ROUTING_KEY, WEBHOOK_ROUTING_KEY, publish_event
++from orderflow.mq import BILLING_ROUTING_KEY, WEBHOOK_ROUTING_KEY, flush_outbox_events
+ 
+ logger = logging.getLogger(__name__)
+ router = APIRouter(prefix="/orders", tags=["orders"])
+@@ -181,7 +181,14 @@ async def checkout(
+         "total_cents": order.total_cents,
+         "created_at": now.isoformat(),
+     }
+-    # Publish directly to broker after DB commit
++    session.add(
++        OutboxEvent(
++            aggregate_id=str(order.id),
++            routing_key=BILLING_ROUTING_KEY,
++            payload=billing_payload,
++            published=False,
++        )
++    )
+ 
+     if req.webhook_url:
+         delivery = WebhookDelivery(
+@@ -210,10 +217,11 @@ async def checkout(
+ 
+     await session.commit()
+ 
++    # Best-effort immediate outbox relay; background worker retries on transient broker failure
+     try:
+-        await publish_event(BILLING_ROUTING_KEY, billing_payload)
++        await flush_outbox_events(get_session_factory())
+     except Exception as exc:
+-        logger.warning("Failed to publish billing event after commit: %s", exc)
++        logger.warning("Immediate outbox flush deferred: %s", exc)
+ 
+     refreshed = await session.execute(
+         select(Order).options(selectinload(Order.items)).where(Order.id == order.id)

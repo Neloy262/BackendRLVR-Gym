@@ -1,0 +1,58 @@
+diff --git a/src/orderflow/workers/webhook_dispatcher.py b/src/orderflow/workers/webhook_dispatcher.py
+index b037ab5..b452ff8 100644
+--- a/src/orderflow/workers/webhook_dispatcher.py
++++ b/src/orderflow/workers/webhook_dispatcher.py
+@@ -89,21 +89,17 @@ async def dispatch_webhook_message(
+     delivery_status = "FAILED"
+     last_error: str | None = None
+ 
+-    if breaker.is_open(target_url):
+-        last_error = "Circuit breaker open for target host"
+-    else:
+-        try:
+-            resp = await http_client.post(target_url, content=body_bytes, headers=headers)
+-            http_status = resp.status_code
+-            if 200 <= resp.status_code < 300:
+-                delivery_status = "DELIVERED"
+-                breaker.record_success(target_url)
+-            else:
+-                last_error = f"HTTP {resp.status_code}"
+-                breaker.record_failure(target_url)
+-        except Exception as exc:
+-            last_error = str(exc)
+-            breaker.record_failure(target_url)
++    try:
++        # Blocking synchronous HTTP POST with long timeout
++        with httpx.Client(timeout=30.0, trust_env=False) as sync_client:
++            resp = sync_client.post(target_url, content=body_bytes, headers=headers)
++        http_status = resp.status_code
++        if 200 <= resp.status_code < 300:
++            delivery_status = "DELIVERED"
++        else:
++            last_error = f"HTTP {resp.status_code}"
++    except Exception as exc:
++        last_error = str(exc)
+ 
+     factory = get_session_factory()
+     async with factory() as session:
+@@ -156,18 +152,12 @@ async def run_webhook_dispatcher(stop_event: asyncio.Event | None = None) -> Non
+     ) as http_client:
+         try:
+             channel = await connection.channel()
+-            await channel.set_qos(prefetch_count=20)
++            await channel.set_qos(prefetch_count=1)
+             await declare_topology(channel)
+             queue = await channel.get_queue(WEBHOOK_QUEUE)
+ 
+             async def _on_message(msg: aio_pika.abc.AbstractIncomingMessage) -> None:
+-                async def _wrapped() -> None:
+-                    async with semaphore:
+-                        await dispatch_webhook_message(msg, http_client, breaker)
+-
+-                task = asyncio.create_task(_wrapped())
+-                inflight.add(task)
+-                task.add_done_callback(inflight.discard)
++                await dispatch_webhook_message(msg, http_client, breaker)
+ 
+             await queue.consume(_on_message)
+             logger.info("Webhook dispatcher started on queue %s", WEBHOOK_QUEUE)

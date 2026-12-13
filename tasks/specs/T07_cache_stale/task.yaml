@@ -1,0 +1,12 @@
+task_id: T07_cache_stale
+title: Stale SKU Pricing Charged After Admin Price Updates
+split: train
+category: Caching
+max_steps: 25
+default_seed: 42
+template_db: template_t07_cache_stale
+grader_module: verifier.graders.test_t07_cache_stale
+prompt: 'INCIDENT-107 [SEV-2]: Merchandising updated several SKU prices through the admin pricing API,
+  but customers checking out immediately afterward are still being billed at the old prices for up to
+  5 minutes. Investigate the pricing read/write path and ensure admin price updates take effect immediately
+  on subsequent checkouts and ledger entries.'

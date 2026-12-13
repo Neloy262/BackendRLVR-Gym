@@ -1,0 +1,46 @@
+diff --git a/src/orderflow/workers/billing_worker.py b/src/orderflow/workers/billing_worker.py
+index c67c154..4751343 100644
+--- a/src/orderflow/workers/billing_worker.py
++++ b/src/orderflow/workers/billing_worker.py
+@@ -49,7 +49,7 @@ async def process_billing_message(
+             raise ValueError("Payload must be a JSON object")
+         order_id_raw = payload["order_id"]
+         total_cents = int(payload["total_cents"])
+-        event_id = str(uuid.uuid4())
++        event_id = str(payload.get("event_id") or f"charge-{order_id_raw}")
+         order_uuid = uuid.UUID(str(order_id_raw))
+     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
+         logger.error("Poison billing message rejected to DLQ: %s", exc)
+@@ -79,15 +79,25 @@ async def process_billing_message(
+             if order is None:
+                 raise LookupError(f"Order {order_id_str} not found in database")
+ 
+-            session.add(
+-                LedgerEntry(
+-                    order_id=order.id,
+-                    entry_type="CHARGE",
+-                    amount_cents=total_cents,
+-                    event_id=event_id,
+-                    created_at=datetime.now(UTC),
++            existing_res = await session.execute(
++                select(LedgerEntry.id).where(
++                    LedgerEntry.order_id == order.id,
++                    LedgerEntry.entry_type == "CHARGE",
+                 )
+             )
++            if existing_res.scalar_one_or_none() is None:
++                stmt = (
++                    pg_insert(LedgerEntry)
++                    .values(
++                        order_id=order.id,
++                        entry_type="CHARGE",
++                        amount_cents=total_cents,
++                        event_id=event_id,
++                        created_at=datetime.now(UTC),
++                    )
++                    .on_conflict_do_nothing(constraint="uq_ledger_order_event")
++                )
++                await session.execute(stmt)
+ 
+             if order.status in ("PENDING", "PAID"):
+                 order.status = "COMPLETED"

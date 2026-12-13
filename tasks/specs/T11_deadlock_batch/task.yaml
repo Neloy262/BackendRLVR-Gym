@@ -1,0 +1,12 @@
+task_id: T11_deadlock_batch
+title: PostgreSQL Deadlocks Under Concurrent Multi-SKU Checkout & Batch Refunds
+split: test
+category: Concurrency
+max_steps: 25
+default_seed: 42
+template_db: template_t11_deadlock_batch
+grader_module: verifier.graders.test_t11_deadlock_batch
+prompt: 'INCIDENT-201 [SEV-1]: Running batch refunds concurrently with multi-item customer checkouts triggers
+  frequent HTTP 500 errors with PostgreSQL deadlock detection logs. Investigate lock acquisition ordering
+  across checkout and refund transactions so concurrent multi-SKU checkouts and batch refunds complete
+  cleanly with zero deadlocks and exact inventory/ledger conservation.'

@@ -1,0 +1,25 @@
+diff --git a/src/orderflow/workers/billing_worker.py b/src/orderflow/workers/billing_worker.py
+index 4751343..be88b5a 100644
+--- a/src/orderflow/workers/billing_worker.py
++++ b/src/orderflow/workers/billing_worker.py
+@@ -52,8 +52,9 @@ async def process_billing_message(
+         event_id = str(payload.get("event_id") or f"charge-{order_id_raw}")
+         order_uuid = uuid.UUID(str(order_id_raw))
+     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
+-        logger.error("Poison billing message rejected to DLQ: %s", exc)
+-        await message.reject(requeue=False)
++        logger.error("Malformed billing message encountered: %s", exc)
++        await asyncio.sleep(0.05)
++        await message.nack(requeue=True)
+         return
+ 
+     order_id_str = str(order_uuid)
+@@ -165,7 +166,7 @@ async def run_billing_worker(stop_event: asyncio.Event | None = None) -> None:
+ 
+     try:
+         channel = await connection.channel()
+-        await channel.set_qos(prefetch_count=10)
++        await channel.set_qos(prefetch_count=1)
+         await declare_topology(channel)
+         exchange = await channel.get_exchange(EVENTS_EXCHANGE)
+         queue = await channel.get_queue(BILLING_QUEUE)

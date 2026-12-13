@@ -1,0 +1,13 @@
+task_id: T13_timezone_ledger
+title: Daily Settlement Report Misclassifies Midnight UTC Ledger Entries
+split: test
+category: Reconciliation
+max_steps: 25
+default_seed: 42
+template_db: template_t13_timezone_ledger
+grader_module: verifier.graders.test_t13_timezone_ledger
+prompt: "INCIDENT-203 [SEV-2]: Accounting reports that daily settlement totals (`GET /orders/settlement?date=YYYY-MM-DD`)\
+  \ do not reconcile with UTC ledger cutoffs\u2014transactions occurring between 00:00 and 05:00 UTC are\
+  \ being attributed to the previous day, with behavior shifting across winter/DST dates. Fix the settlement\
+  \ calculation so daily boundaries strictly follow UTC midnight (`[date 00:00:00+00, date+1 00:00:00+00)`)\
+  \ regardless of input timestamp offsets or DST."

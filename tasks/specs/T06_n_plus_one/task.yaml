@@ -1,0 +1,12 @@
+task_id: T06_n_plus_one
+title: Severe Latency & Query Amplification on Order History Endpoint
+split: train
+category: Performance
+max_steps: 25
+default_seed: 42
+template_db: template_t06_n_plus_one
+grader_module: verifier.graders.test_t06_n_plus_one
+prompt: 'INCIDENT-106 [SEV-2]: The order history listing endpoint (`GET /orders?limit=200`) is causing
+  high database CPU and slow p95 latencies (>300ms). Database telemetry shows hundreds of small queries
+  being issued per single HTTP request. Optimize the endpoint so listing 200 orders with their line items
+  executes in minimal SQL round-trips and stays well below 150ms p95.'

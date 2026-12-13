@@ -1,0 +1,98 @@
+diff --git a/alembic/versions/0002_dedupe_warehouse_skus.py b/alembic/versions/0002_dedupe_warehouse_skus.py
+new file mode 100644
+index 0000000..0ae7124
+--- /dev/null
++++ b/alembic/versions/0002_dedupe_warehouse_skus.py
+@@ -0,0 +1,37 @@
++"""Deduplicate warehouse_skus keeping latest (updated_at, id) and add composite UNIQUE constraint.
++
++Revision ID: 0002_dedupe_warehouse_skus
++Revises: 0001_initial_schema
++Create Date: 2026-01-03 00:00:00.000000
++"""
++
++from __future__ import annotations
++
++from alembic import op
++
++revision = "0002_dedupe_warehouse_skus"
++down_revision = "0001_initial_schema"
++branch_labels = None
++depends_on = None
++
++
++def upgrade() -> None:
++    op.execute(
++        """
++        DELETE FROM warehouse_skus a
++        USING warehouse_skus b
++        WHERE a.warehouse_id = b.warehouse_id
++          AND a.sku = b.sku
++          AND (
++              a.updated_at < b.updated_at
++              OR (a.updated_at = b.updated_at AND a.id < b.id)
++          )
++        """
++    )
++    op.create_unique_constraint(
++        "uq_warehouse_sku", "warehouse_skus", ["warehouse_id", "sku"]
++    )
++
++
++def downgrade() -> None:
++    op.drop_constraint("uq_warehouse_sku", "warehouse_skus", type_="unique")
+diff --git a/src/orderflow/api/admin.py b/src/orderflow/api/admin.py
+index efd945c..942bf76 100644
+--- a/src/orderflow/api/admin.py
++++ b/src/orderflow/api/admin.py
+@@ -7,6 +7,7 @@ from datetime import UTC, datetime
+ from fastapi import APIRouter, Depends, HTTPException, status
+ from pydantic import BaseModel, Field
+ from sqlalchemy import select
++from sqlalchemy.dialects.postgresql import insert as pg_insert
+ from sqlalchemy.ext.asyncio import AsyncSession
+ 
+ from orderflow.cache import invalidate_cached_price
+@@ -101,15 +102,23 @@ async def upsert_warehouse_stock(
+     session: AsyncSession = Depends(get_session),
+ ) -> WarehouseStockResponse:
+     now = datetime.now(UTC)
+-    row = WarehouseSku(
+-        warehouse_id=req.warehouse_id,
+-        sku=req.sku,
+-        stock_qty=req.stock_qty,
+-        updated_at=now,
++    stmt = (
++        pg_insert(WarehouseSku)
++        .values(
++            warehouse_id=req.warehouse_id,
++            sku=req.sku,
++            stock_qty=req.stock_qty,
++            updated_at=now,
++        )
++        .on_conflict_do_update(
++            constraint="uq_warehouse_sku",
++            set_={"stock_qty": req.stock_qty, "updated_at": now},
++        )
++        .returning(WarehouseSku)
+     )
+-    session.add(row)
++    res = await session.execute(stmt)
++    row = res.scalar_one()
+     await session.commit()
+-    await session.refresh(row)
+ 
+     return WarehouseStockResponse(
+         id=row.id,
+diff --git a/src/orderflow/models.py b/src/orderflow/models.py
+index e92e9a4..6535ccf 100644
+--- a/src/orderflow/models.py
++++ b/src/orderflow/models.py
+@@ -165,6 +165,7 @@ class WarehouseSku(Base):
+     __tablename__ = "warehouse_skus"
+     __table_args__ = (
+         CheckConstraint("stock_qty >= 0", name="ck_warehouse_stock_non_negative"),
++        UniqueConstraint("warehouse_id", "sku", name="uq_warehouse_sku"),
+     )
+ 
+     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

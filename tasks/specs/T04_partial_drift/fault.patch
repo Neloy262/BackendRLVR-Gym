@@ -1,0 +1,13 @@
+diff --git a/src/orderflow/workers/billing_worker.py b/src/orderflow/workers/billing_worker.py
+index 4751343..db4e4d4 100644
+--- a/src/orderflow/workers/billing_worker.py
++++ b/src/orderflow/workers/billing_worker.py
+@@ -48,7 +48,7 @@ async def process_billing_message(
+         if not isinstance(payload, dict):
+             raise ValueError("Payload must be a JSON object")
+         order_id_raw = payload["order_id"]
+-        total_cents = int(payload["total_cents"])
++        total_cents = int(payload["amount_cents"])
+         event_id = str(payload.get("event_id") or f"charge-{order_id_raw}")
+         order_uuid = uuid.UUID(str(order_id_raw))
+     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:

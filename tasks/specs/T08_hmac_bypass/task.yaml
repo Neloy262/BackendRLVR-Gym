@@ -1,0 +1,12 @@
+task_id: T08_hmac_bypass
+title: Payment Webhook HMAC Signature Verification Broken
+split: train
+category: Security
+max_steps: 25
+default_seed: 42
+template_db: template_t08_hmac_bypass
+grader_module: verifier.graders.test_t08_hmac_bypass
+prompt: 'INCIDENT-108 [SEV-1]: Our payment gateway reports that 100% of signed payment webhook callbacks
+  (carrying `X-Signature-256: sha256=<hex>` HMAC-SHA256 signatures over the raw request body) are being
+  rejected with HTTP 401. Fix webhook signature verification so valid HMAC-SHA256 callbacks succeed with
+  HTTP 200 while tampered, wrong, or missing signatures are strictly rejected with HTTP 401.'

@@ -1,0 +1,12 @@
+task_id: T02_dup_webhook
+title: Duplicate Ledger Entries on Queue Redelivery
+split: train
+category: Idempotency
+max_steps: 25
+default_seed: 42
+template_db: template_t02_dup_webhook
+grader_module: verifier.graders.test_t02_dup_webhook
+prompt: 'INCIDENT-102 [SEV-1]: Whenever RabbitMQ redelivers an order billing event after a transient worker
+  restart or network hiccup, customers end up with multiple duplicate CHARGE entries in the accounting
+  ledger for the same order. Investigate the billing consumer pipeline and ensure redelivered events are
+  processed idempotently so each order produces at most one CHARGE ledger entry.'

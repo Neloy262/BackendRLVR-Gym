@@ -1,0 +1,12 @@
+task_id: T10_stale_lock
+title: Worker Crash Leaves Permanent Redis Lock Stalling Order Billing
+split: train
+category: Caching/Locks
+max_steps: 25
+default_seed: 42
+template_db: template_t10_stale_lock
+grader_module: verifier.graders.test_t10_stale_lock
+prompt: 'INCIDENT-110 [SEV-2]: After an unexpected billing worker crash mid-job, affected orders stop
+  making progress indefinitely even though healthy workers are running and retrying the queue. Redis inspection
+  shows lingering order lock keys that never disappear. Fix the distributed locking mechanism so locks
+  expire safely after a bounded TTL and stalled orders recover and complete without duplicate charges.'

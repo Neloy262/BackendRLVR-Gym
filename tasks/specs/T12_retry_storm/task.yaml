@@ -1,0 +1,12 @@
+task_id: T12_retry_storm
+title: Unbounded Immediate Retry Storm Flooding PostgreSQL
+split: test
+category: Async Queue
+max_steps: 25
+default_seed: 42
+template_db: template_t12_retry_storm
+grader_module: verifier.graders.test_t12_retry_storm
+prompt: 'INCIDENT-202 [SEV-1]: A single unprocessable billing event (e.g., referencing a missing order)
+  triggers thousands of PostgreSQL queries per second because the billing consumer retries immediately
+  without backoff or retry limits. Implement exponential backoff with a bounded maximum retry count so
+  persistently failing jobs move cleanly to the dead-letter queue instead of flooding the database.'

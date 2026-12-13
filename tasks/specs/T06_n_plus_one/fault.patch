@@ -1,0 +1,44 @@
+diff --git a/src/orderflow/api/orders.py b/src/orderflow/api/orders.py
+index 47e6937..cb0489f 100644
+--- a/src/orderflow/api/orders.py
++++ b/src/orderflow/api/orders.py
+@@ -237,13 +237,37 @@ async def list_orders(
+ ) -> list[OrderResponse]:
+     result = await session.execute(
+         select(Order)
+-        .options(selectinload(Order.items))
+         .order_by(Order.created_at.desc())
+         .limit(limit)
+         .offset(offset)
+     )
+     orders = list(result.scalars().all())
+-    return [_serialize_order(o) for o in orders]
++    responses: list[OrderResponse] = []
++    for o in orders:
++        item_res = await session.execute(
++            select(OrderItem).where(OrderItem.order_id == o.id)
++        )
++        items = list(item_res.scalars().all())
++        responses.append(
++            OrderResponse(
++                id=o.id,
++                customer_id=o.customer_id,
++                status=o.status,
++                total_cents=o.total_cents,
++                created_at=o.created_at,
++                items=[
++                    OrderItemResponse(
++                        id=item.id,
++                        product_id=item.product_id,
++                        sku=item.sku,
++                        quantity=item.quantity,
++                        unit_price_cents=item.unit_price_cents,
++                    )
++                    for item in items
++                ],
++            )
++        )
++    return responses
+ 
+ 
+ @router.get("/settlement", response_model=SettlementResponse)

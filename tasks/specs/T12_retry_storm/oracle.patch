@@ -1,0 +1,33 @@
+diff --git a/src/orderflow/workers/billing_worker.py b/src/orderflow/workers/billing_worker.py
+index c95fa34..4751343 100644
+--- a/src/orderflow/workers/billing_worker.py
++++ b/src/orderflow/workers/billing_worker.py
+@@ -115,8 +115,26 @@ async def process_billing_message(
+             settings.billing_max_retries + 1,
+             exc,
+         )
+-        # Immediately requeue on error
+-        await message.nack(requeue=True)
++        if retry_count < settings.billing_max_retries:
++            delay = settings.billing_retry_base_delay * (2**retry_count)
++            await asyncio.sleep(delay)
++            new_headers = dict(message.headers or {})
++            new_headers["x-retry-count"] = retry_count + 1
++            retry_msg = Message(
++                body=message.body,
++                content_type="application/json",
++                delivery_mode=DeliveryMode.PERSISTENT,
++                headers=new_headers,
++            )
++            await exchange.publish(retry_msg, routing_key=BILLING_ROUTING_KEY)
++            await message.ack()
++        else:
++            logger.error(
++                "Order %s exceeded max retries (%d); rejecting to DLQ",
++                order_id_str,
++                settings.billing_max_retries,
++            )
++            await message.reject(requeue=False)
+     finally:
+         await release_order_lock(order_id_str, worker_id)
+ 

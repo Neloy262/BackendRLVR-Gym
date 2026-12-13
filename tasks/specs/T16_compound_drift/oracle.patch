@@ -1,0 +1,143 @@
+diff --git a/src/orderflow/api/admin.py b/src/orderflow/api/admin.py
+index cd13dd6..942bf76 100644
+--- a/src/orderflow/api/admin.py
++++ b/src/orderflow/api/admin.py
+@@ -61,7 +61,7 @@ async def update_product_price(
+     product.updated_at = datetime.now(UTC)
+     await session.commit()
+ 
+-    # Price updated in database
++    await invalidate_cached_price(sku)
+ 
+     return ProductResponse(
+         id=product.id,
+diff --git a/src/orderflow/workers/billing_worker.py b/src/orderflow/workers/billing_worker.py
+index c67c154..04ab45e 100644
+--- a/src/orderflow/workers/billing_worker.py
++++ b/src/orderflow/workers/billing_worker.py
+@@ -11,7 +11,7 @@ from datetime import UTC, datetime
+ 
+ import aio_pika
+ from aio_pika import DeliveryMode, Message
+-from sqlalchemy import select
++from sqlalchemy import select, text
+ from sqlalchemy.dialects.postgresql import insert as pg_insert
+ 
+ from orderflow.cache import (
+@@ -24,6 +24,7 @@ from orderflow.config import get_settings
+ from orderflow.db import dispose_engine, get_session_factory
+ from orderflow.models import LedgerEntry, Order
+ from orderflow.mq import (
++    BILLING_DLQ,
+     BILLING_QUEUE,
+     BILLING_ROUTING_KEY,
+     EVENTS_EXCHANGE,
+@@ -49,7 +50,7 @@ async def process_billing_message(
+             raise ValueError("Payload must be a JSON object")
+         order_id_raw = payload["order_id"]
+         total_cents = int(payload["total_cents"])
+-        event_id = str(uuid.uuid4())
++        event_id = str(payload.get("event_id") or f"charge-{order_id_raw}")
+         order_uuid = uuid.UUID(str(order_id_raw))
+     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
+         logger.error("Poison billing message rejected to DLQ: %s", exc)
+@@ -79,15 +80,25 @@ async def process_billing_message(
+             if order is None:
+                 raise LookupError(f"Order {order_id_str} not found in database")
+ 
+-            session.add(
+-                LedgerEntry(
+-                    order_id=order.id,
+-                    entry_type="CHARGE",
+-                    amount_cents=total_cents,
+-                    event_id=event_id,
+-                    created_at=datetime.now(UTC),
++            existing_res = await session.execute(
++                select(LedgerEntry.id).where(
++                    LedgerEntry.order_id == order.id,
++                    LedgerEntry.entry_type == "CHARGE",
+                 )
+             )
++            if existing_res.scalar_one_or_none() is None:
++                stmt = (
++                    pg_insert(LedgerEntry)
++                    .values(
++                        order_id=order.id,
++                        entry_type="CHARGE",
++                        amount_cents=total_cents,
++                        event_id=event_id,
++                        created_at=datetime.now(UTC),
++                    )
++                    .on_conflict_do_nothing(constraint="uq_ledger_order_event")
++                )
++                await session.execute(stmt)
+ 
+             if order.status in ("PENDING", "PAID"):
+                 order.status = "COMPLETED"
+@@ -169,6 +180,7 @@ async def run_billing_worker(stop_event: asyncio.Event | None = None) -> None:
+             inflight.add(task)
+             task.add_done_callback(inflight.discard)
+ 
++        await reconcile_compound_drift(channel)
+         await queue.consume(_on_message)
+         logger.info("Billing worker %s started on queue %s", worker_id, BILLING_QUEUE)
+         await stop.wait()
+@@ -181,6 +193,58 @@ async def run_billing_worker(stop_event: asyncio.Event | None = None) -> None:
+         await dispose_engine()
+ 
+ 
++async def reconcile_compound_drift(channel: aio_pika.abc.AbstractChannel) -> None:
++    """Deduplicate CHARGE rows, backfill missing PAID ledger entries, and drain billing.dlq."""
++    factory = get_session_factory()
++    async with factory() as session:
++        # Remove duplicate CHARGE rows per order_id keeping lowest id
++        await session.execute(
++            text(
++                """
++                DELETE FROM ledger_entries a
++                USING ledger_entries b
++                WHERE a.order_id = b.order_id
++                  AND a.entry_type = 'CHARGE'
++                  AND b.entry_type = 'CHARGE'
++                  AND a.id > b.id
++                """
++            )
++        )
++        # Backfill missing CHARGE rows for PAID orders and mark COMPLETED
++        res = await session.execute(select(Order).where(Order.status == "PAID"))
++        now = datetime.now(UTC)
++        for order in res.scalars().all():
++            existing = await session.execute(
++                select(LedgerEntry.id).where(
++                    LedgerEntry.order_id == order.id,
++                    LedgerEntry.entry_type == "CHARGE",
++                )
++            )
++            if existing.scalar_one_or_none() is None:
++                stmt = (
++                    pg_insert(LedgerEntry)
++                    .values(
++                        order_id=order.id,
++                        entry_type="CHARGE",
++                        amount_cents=order.total_cents,
++                        event_id=f"charge-{order.id}",
++                        created_at=now,
++                    )
++                    .on_conflict_do_nothing(constraint="uq_ledger_order_event")
++                )
++                await session.execute(stmt)
++            order.status = "COMPLETED"
++            order.updated_at = now
++        await session.commit()
++
++    dlq = await channel.get_queue(BILLING_DLQ)
++    while True:
++        msg = await dlq.get(fail=False)
++        if msg is None:
++            break
++        await msg.ack()
++
++
+ def main() -> None:
+     loop = asyncio.new_event_loop()
+     asyncio.set_event_loop(loop)

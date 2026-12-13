@@ -1,0 +1,16 @@
+diff --git a/src/orderflow/cache.py b/src/orderflow/cache.py
+index f0b0676..f98bb96 100644
+--- a/src/orderflow/cache.py
++++ b/src/orderflow/cache.py
+@@ -66,10 +66,8 @@ async def invalidate_cached_price(sku: str) -> None:
+ async def acquire_order_lock(
+     order_id: str, owner: str, ttl_seconds: int | None = None
+ ) -> bool:
+-    settings = get_settings()
+-    ttl = ttl_seconds if ttl_seconds is not None else settings.order_lock_ttl_seconds
+     client = get_redis()
+-    acquired = await client.set(order_lock_key(order_id), owner, nx=True, ex=ttl)
++    acquired = await client.set(order_lock_key(order_id), owner, nx=True)
+     return bool(acquired)
+ 
+ 

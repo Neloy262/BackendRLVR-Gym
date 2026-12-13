@@ -1,0 +1,13 @@
+INSERT INTO products (sku, name, price_cents, inventory) VALUES ('SKU-DRIFT-1', 'Core Plan', 2000, 200);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa1', 'cust-drift-01', 'PAID', 1250);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa2', 'cust-drift-02', 'PAID', 1500);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa3', 'cust-drift-03', 'PAID', 1750);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa4', 'cust-drift-04', 'PAID', 2000);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa5', 'cust-drift-05', 'PAID', 2250);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa6', 'cust-drift-06', 'PAID', 2500);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa7', 'cust-drift-07', 'PAID', 2750);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa8', 'cust-drift-08', 'PAID', 3000);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fa9', 'cust-drift-09', 'PAID', 3250);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000faa', 'cust-drift-10', 'PAID', 3500);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fab', 'cust-drift-11', 'PAID', 3750);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-000000000fac', 'cust-drift-12', 'PAID', 4000);

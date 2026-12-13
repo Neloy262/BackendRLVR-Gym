@@ -1,0 +1,13 @@
+INSERT INTO products (sku, name, price_cents, inventory) VALUES ('TZ-SKU-1', 'Global Service', 1000, 500);
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-0000000032c9', 'tz-seed', 'COMPLETED', 1000);
+INSERT INTO ledger_entries (order_id, entry_type, amount_cents, event_id, created_at) VALUES ('00000000-0000-0000-0000-0000000032c9', 'CHARGE', 1000, 'seed-00000000-0000-0000-0000-0000000032c9', TIMESTAMPTZ '2026-01-15 23:30:00+00');
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-0000000032ca', 'tz-seed', 'COMPLETED', 2500);
+INSERT INTO ledger_entries (order_id, entry_type, amount_cents, event_id, created_at) VALUES ('00000000-0000-0000-0000-0000000032ca', 'CHARGE', 2500, 'seed-00000000-0000-0000-0000-0000000032ca', TIMESTAMPTZ '2026-01-16 00:15:00+00');
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-0000000032cb', 'tz-seed', 'COMPLETED', 3200);
+INSERT INTO ledger_entries (order_id, entry_type, amount_cents, event_id, created_at) VALUES ('00000000-0000-0000-0000-0000000032cb', 'CHARGE', 3200, 'seed-00000000-0000-0000-0000-0000000032cb', TIMESTAMPTZ '2026-01-15 21:00:00-05:00');
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-0000000032cc', 'tz-seed', 'COMPLETED', 500);
+INSERT INTO ledger_entries (order_id, entry_type, amount_cents, event_id, created_at) VALUES ('00000000-0000-0000-0000-0000000032cc', 'REFUND', -500, 'seed-00000000-0000-0000-0000-0000000032cc', TIMESTAMPTZ '2026-01-16 03:45:00+00');
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-0000000032cd', 'tz-seed', 'COMPLETED', 4100);
+INSERT INTO ledger_entries (order_id, entry_type, amount_cents, event_id, created_at) VALUES ('00000000-0000-0000-0000-0000000032cd', 'CHARGE', 4100, 'seed-00000000-0000-0000-0000-0000000032cd', TIMESTAMPTZ '2026-07-15 22:00:00+00');
+INSERT INTO orders (id, customer_id, status, total_cents) VALUES ('00000000-0000-0000-0000-0000000032ce', 'tz-seed', 'COMPLETED', 1800);
+INSERT INTO ledger_entries (order_id, entry_type, amount_cents, event_id, created_at) VALUES ('00000000-0000-0000-0000-0000000032ce', 'CHARGE', 1800, 'seed-00000000-0000-0000-0000-0000000032ce', TIMESTAMPTZ '2026-07-16 01:10:00+00');

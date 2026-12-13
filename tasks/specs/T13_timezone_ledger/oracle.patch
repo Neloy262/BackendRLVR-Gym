@@ -1,0 +1,26 @@
+diff --git a/src/orderflow/api/orders.py b/src/orderflow/api/orders.py
+index 18ed03d..47e6937 100644
+--- a/src/orderflow/api/orders.py
++++ b/src/orderflow/api/orders.py
+@@ -5,7 +5,6 @@ from __future__ import annotations
+ import logging
+ import uuid
+ from datetime import UTC, date, datetime, timedelta
+-from zoneinfo import ZoneInfo
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Query, status
+ from pydantic import BaseModel, Field
+@@ -253,12 +252,11 @@ async def get_daily_settlement(
+     session: AsyncSession = Depends(get_session),
+ ) -> SettlementResponse:
+     """Compute daily settlement strictly on UTC day boundaries."""
+-    local_tz = ZoneInfo("America/New_York")
+     start_utc = datetime(
+         settlement_date.year,
+         settlement_date.month,
+         settlement_date.day,
+-        tzinfo=local_tz,
++        tzinfo=UTC,
+     )
+     end_utc = start_utc + timedelta(days=1)
+ 

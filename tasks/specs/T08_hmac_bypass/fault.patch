@@ -1,0 +1,15 @@
+diff --git a/src/orderflow/api/webhooks.py b/src/orderflow/api/webhooks.py
+index 4ccafde..1cee647 100644
+--- a/src/orderflow/api/webhooks.py
++++ b/src/orderflow/api/webhooks.py
+@@ -20,8 +20,8 @@ router = APIRouter(prefix="/webhooks", tags=["webhooks"])
+ 
+ 
+ def compute_hmac_signature(secret: str, raw_body: bytes) -> str:
+-    digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+-    return f"sha256={digest}"
++    digest = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha1).hexdigest()
++    return digest
+ 
+ 
+ def verify_hmac_signature(secret: str, raw_body: bytes, provided_signature: str | None) -> bool:

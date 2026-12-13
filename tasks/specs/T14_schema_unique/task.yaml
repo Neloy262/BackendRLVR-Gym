@@ -1,0 +1,14 @@
+task_id: T14_schema_unique
+title: Duplicate Warehouse SKU Rows & Missing Composite Unique Constraint
+split: test
+category: Migration
+max_steps: 25
+default_seed: 42
+template_db: template_t14_schema_unique
+grader_module: verifier.graders.test_t14_schema_unique
+prompt: "INCIDENT-204 [SEV-2]: The `warehouse_skus` table contains duplicate `(warehouse_id, sku)` rows\
+  \ because no composite uniqueness constraint is enforced and the warehouse stock endpoint inserts new\
+  \ rows instead of upserting. Create an Alembic migration that deduplicates existing rows\u2014keeping\
+  \ the row with the latest `updated_at` (breaking ties by highest `id`) for each `(warehouse_id, sku)`\u2014\
+  and adds a composite `UNIQUE (warehouse_id, sku)` constraint. Update the ORM model and warehouse stock\
+  \ endpoint to perform clean upserts."

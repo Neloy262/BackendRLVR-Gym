@@ -1,0 +1,110 @@
+[
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e81",
+      "order_id": "00000000-0000-0000-0000-000000003e81",
+      "total_cents": 2300
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e82",
+      "order_id": "00000000-0000-0000-0000-000000003e82",
+      "total_cents": 2600
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e83",
+      "order_id": "00000000-0000-0000-0000-000000003e83",
+      "total_cents": 2900
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e84",
+      "order_id": "00000000-0000-0000-0000-000000003e84",
+      "total_cents": 3200
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e85",
+      "order_id": "00000000-0000-0000-0000-000000003e85",
+      "total_cents": 3500
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e86",
+      "order_id": "00000000-0000-0000-0000-000000003e86",
+      "total_cents": 3800
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e87",
+      "order_id": "00000000-0000-0000-0000-000000003e87",
+      "total_cents": 4550
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e88",
+      "order_id": "00000000-0000-0000-0000-000000003e88",
+      "total_cents": 4700
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e89",
+      "order_id": "00000000-0000-0000-0000-000000003e89",
+      "total_cents": 4850
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e8a",
+      "order_id": "00000000-0000-0000-0000-000000003e8a",
+      "total_cents": 5000
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e8b",
+      "order_id": "00000000-0000-0000-0000-000000003e8b",
+      "total_cents": 5150
+    }
+  },
+  {
+    "exchange": "orderflow.dlx",
+    "routing_key": "billing.dlq",
+    "payload": {
+      "event_id": "charge-00000000-0000-0000-0000-000000003e8c",
+      "order_id": "00000000-0000-0000-0000-000000003e8c",
+      "total_cents": 5300
+    }
+  }
+]

@@ -1,0 +1,13 @@
+diff --git a/src/orderflow/api/admin.py b/src/orderflow/api/admin.py
+index 942bf76..cd13dd6 100644
+--- a/src/orderflow/api/admin.py
++++ b/src/orderflow/api/admin.py
+@@ -61,7 +61,7 @@ async def update_product_price(
+     product.updated_at = datetime.now(UTC)
+     await session.commit()
+ 
+-    await invalidate_cached_price(sku)
++    # Price updated in database
+ 
+     return ProductResponse(
+         id=product.id,

@@ -1,0 +1,13 @@
+task_id: T16_compound_drift
+title: 'Compound Incident: Stale Price Cache, Duplicate Ledger Drift & Stuck DLQ'
+split: test
+category: Compound
+max_steps: 25
+default_seed: 42
+template_db: template_t16_compound_drift
+grader_module: verifier.graders.test_t16_compound_drift
+prompt: 'INCIDENT-206 [SEV-1]: Multiple simultaneous production issues have been reported: (1) Admin SKU
+  price updates are not reflected on immediate checkouts; (2) Queue redeliveries create duplicate CHARGE
+  rows in the ledger; and (3) Existing database rows show drifted billing state (some completed orders
+  have duplicate CHARGE rows, some paid orders have none, and messages are stuck in the billing DLQ).
+  Fix both code defects, reconcile all drifted billing rows to zero drift, and drain the stuck DLQ.'
